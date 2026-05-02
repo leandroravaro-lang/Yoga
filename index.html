@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yoga Nayo - Oráculo e Yoga</title>
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #2c3e50 0%, #4ca1af 100%);
+            --glass: rgba(255, 255, 255, 0.12);
+            --glass-active: rgba(255, 255, 255, 0.25);
+            --text-main: #ffffff;
+            --accent: #ffd166;
+            --mercadopago: #009ee3; /* Azul oficial do Mercado Pago para confiança */
+            --soft-white: rgba(255, 255, 255, 0.8);
+        }
+
+        * { box-sizing: border-box; transition: all 0.3s ease; }
+
+        body {
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-gradient);
+            background-attachment: fixed;
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .app-shell {
+            width: 100%;
+            max-width: 450px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            padding-bottom: 120px; /* Espaço para a nav bar */
+        }
+
+        header { text-align: center; margin-bottom: 20px; }
+        .status-badge {
+            display: inline-block;
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .content-section { display: none; animation: slideUp 0.5s ease; }
+        .content-section.active { display: block; }
+
+        .main-card {
+            background: var(--glass);
+            backdrop-filter: blur(25px);
+            border-radius: 40px;
+            padding: 30px;
+            border: 1px solid rgba(255,255,255,0.2);
+            box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        /* Estilos de Texto e Ícones */
+        .asana-icon { font-size: 5rem; margin-bottom: 15px; display: block; }
+        h1 { font-family: 'Playfair Display', serif; font-size: 2.2rem; margin: 10px 0; }
+        .sanskrit { font-style: italic; color: var(--soft-white); margin-bottom: 20px; display: block;}
+        .oracle-msg { line-height: 1.7; font-weight: 300; font-size: 1.1rem; margin-bottom: 25px; }
+
+        .sankalpa-box {
+            background: rgba(255, 209, 102, 0.15);
+            border: 1px solid var(--accent);
+            padding: 20px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        /* --- NOVO: SEÇÃO DE APOIO (CTA) --- */
+        .support-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px dashed rgba(255, 255, 255, 0.3);
+            border-radius: 25px;
+            padding: 20px;
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        .support-card p { font-size: 0.85rem; opacity: 0.9; margin-bottom: 15px; }
+
+        .btn-mercado-pago {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            background-color: var(--mercadopago);
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            padding: 14px 24px;
+            border-radius: 50px;
+            width: 100%;
+            box-shadow: 0 4px 15px rgba(0, 158, 227, 0.3);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn-mercado-pago:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 158, 227, 0.5);
+        }
+
+        /* Nav Bar e Vídeo */
+        .video-placeholder {
+            width: 100%; aspect-ratio: 16/9; background: rgba(0,0,0,0.4);
+            border-radius: 20px; display: flex; align-items: center; justify-content: center;
+            margin-bottom: 20px; border: 1px solid var(--glass);
+        }
+
+        .instruction-list { text-align: left; padding: 0; list-style: none; }
+        .instruction-list li { margin-bottom: 15px; display: flex; align-items: flex-start; gap: 10px; }
+        .step-num { background: var(--accent); color: #000; font-weight: bold; border-radius: 50%; min-width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; }
+
+        .nav-bar {
+            position: fixed; bottom: 25px; width: 90%; max-width: 400px;
+            background: rgba(0, 0, 0, 0.5); backdrop-filter: blur(20px);
+            display: flex; justify-content: space-around; padding: 12px;
+            border-radius: 30px; border: 1px solid rgba(255,255,255,0.1);
+            left: 50%; transform: translateX(-50%);
+        }
+
+        .nav-item {
+            background: none; border: none; color: var(--soft-white); cursor: pointer;
+            display: flex; flex-direction: column; align-items: center; gap: 5px; font-size: 0.7rem; opacity: 0.6;
+        }
+
+        .nav-item.active { opacity: 1; color: var(--accent); }
+
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;600;700&family=Playfair+Display:ital,wght@1,500&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<div class="app-shell">
+    <header>
+        <div class="status-badge">🍂 Outono • Lua Minguante</div>
+    </header>
+
+    <section id="oraculo" class="content-section active">
+        <div class="main-card">
+            <span class="asana-icon">✨</span>
+            <h1>O Oráculo</h1>
+            <p class="oracle-msg">
+                "A energia do Outono hoje se encontra com sua fase introspectiva. É tempo de nutrir as raízes profundas."
+            </p>
+            <div class="sankalpa-box">
+                <span style="font-size: 0.7rem; color: var(--accent); text-transform: uppercase; display: block; margin-bottom: 8px;">Sankalpa</span>
+                "Eu sou segura em meu próprio silêncio."
+            </div>
+        </div>
+
+        <div class="support-card">
+            <p>Gostou da mensagem de hoje? Ajude a manter este oráculo vivo.</p>
+            <a href="https://mpago.la/1V47z74" target="_blank" class="btn-mercado-pago">
+                💙 Apoiar via Mercado Pago
+            </a>
+        </div>
+    </section>
+
+    <section id="postura" class="content-section">
+        <div class="main-card">
+            <span class="asana-icon">🧘‍♀️</span>
+            <h1>Balasana</h1>
+            <span class="sanskrit">Postura da Criança</span>
+            <ul class="instruction-list">
+                <li><span class="step-num">1</span> Ajoelhe-se e sente sobre os calcanhares.</li>
+                <li><span class="step-num">2</span> Incline-se para frente, encostando a testa no chão.</li>
+                <li><span class="step-num">3</span> Respire profundamente por 5 ciclos.</li>
+            </ul>
+        </div>
+    </section>
+
+    <section id="pratica" class="content-section">
+        <div class="main-card">
+            <h1>Prática Guiada</h1>
+            <div class="video-placeholder">
+                <span style="font-size: 3rem; color: var(--accent);">▶</span>
+            </div>
+            <h3 style="margin-bottom: 10px;">Ritual de Outono</h3>
+            <p style="font-size: 0.9rem; opacity: 0.8;">Duração: 12 minutos</p>
+        </div>
+    </section>
+
+    <nav class="nav-bar">
+        <button class="nav-item active" onclick="showTab('oraculo')">
+            <span style="font-size:1.2rem">🔮</span>
+            <span>Oráculo</span>
+        </button>
+        <button class="nav-item" onclick="showTab('postura')">
+            <span style="font-size:1.2rem">🧘‍♂️</span>
+            <span>Postura</span>
+        </button>
+        <button class="nav-item" onclick="showTab('pratica')">
+            <span style="font-size:1.2rem">🎬</span>
+            <span>Aula</span>
+        </button>
+    </nav>
+</div>
+
+<script>
+    function showTab(tabId) {
+        document.querySelectorAll('.content-section').forEach(section => section.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        document.querySelectorAll('.nav-item').forEach(btn => btn.classList.remove('active'));
+        event.currentTarget.classList.add('active');
+    }
+</script>
+
+</body>
+</html>
